@@ -12,5 +12,13 @@ class Product extends Model
     protected $fillable = [
         'name',
         'price',
+        'description',
+        'category',
+        'stock',
+    ];
+
+    protected $casts = [
+        'price' => 'float',
+        'stock' => 'integer',
     ];
 }

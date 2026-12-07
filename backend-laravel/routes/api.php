@@ -1,31 +1,30 @@
 <?php
 
-use App\Models\Product;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\LibroController;
+use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// Autenticación con MongoDB
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout']);
+Route::get('/user', [AuthController::class, 'me']);
+Route::get('/users/{nombre}', [AuthController::class, 'showByName']);
 
-Route::get('/products', function () {
-    return response()->json(Product::all());
-});
+// API de Libros: catálogo externo (puerto 8001) + CRUD local en MongoDB
+Route::get('/catalogo-libros', [LibroController::class, 'catalogoExterno']);
+Route::get('/libros', [LibroController::class, 'index']);
+Route::post('/libros', [LibroController::class, 'store']);
+Route::get('/libros/{id}', [LibroController::class, 'show']);
+Route::put('/libros/{id}', [LibroController::class, 'update']);
+Route::patch('/libros/{id}', [LibroController::class, 'update']);
+Route::delete('/libros/{id}', [LibroController::class, 'destroy']);
 
-Route::get('/catalogo-libros', function () {
-    // Petición al primer proyecto que corre en el puerto 8001
-    $response = Http::get('http://127.0.0.1:8001/api/libros');
-
-    if ($response->successful()) {
-        return response()->json([
-            'status' => 'success',
-            'data' => $response->json()
-        ]);
-    }
-
-    return response()->json([
-        'status' => 'error',
-        'message' => 'No se pudo conectar con la API de Libros'
-    ], 500);
-});
+// CRUD de Productos en MongoDB (se mantiene por compatibilidad)
+Route::get('/products', [ProductController::class, 'index']);
+Route::post('/products', [ProductController::class, 'store']);
+Route::get('/products/{id}', [ProductController::class, 'show']);
+Route::put('/products/{id}', [ProductController::class, 'update']);
+Route::patch('/products/{id}', [ProductController::class, 'update']);
+Route::delete('/products/{id}', [ProductController::class, 'destroy']);

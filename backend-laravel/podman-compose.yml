@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   mongodb:
     image: mongo:8.0
@@ -21,16 +19,25 @@ services:
     working_dir: /var/www
     volumes:
       - .:/var/www
+      - laravel_vendor:/var/www/vendor
     ports:
       - "8000:8000"
     depends_on:
       - mongodb
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       - DB_CONNECTION=mongodb
       - DB_HOST=mongodb
       - DB_PORT=27017
       - DB_DATABASE=laravel_mongo_db
       - DB_URI=mongodb://mongodb:27017
+      - SESSION_DRIVER=file
+      - CACHE_STORE=file
+      - QUEUE_CONNECTION=sync
+      - COMPOSER_PROCESS_TIMEOUT=0
+      - LIBROS_API_URL=http://host.containers.internal:8001/api/libros
 
 volumes:
   mongo_data:
+  laravel_vendor:
